@@ -425,8 +425,14 @@ function go(v){
   document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.dataset.v==v||(x.dataset.v=='bf'&&v=='weex'))});
   window.scrollTo(0,0); try{localStorage.setItem('pxv',v)}catch(e){}
 }
+var KB=0;function kbMark(){KB=Date.now()}
+window.addEventListener('resize',kbMark);if(window.visualViewport)window.visualViewport.addEventListener('resize',kbMark);
+document.addEventListener('focusout',function(e){if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))kbMark()});
+document.addEventListener('input',function(e){if(e.target&&e.target.tagName=='INPUT')e.target.setAttribute('enterkeyhint','done')},true);
+document.addEventListener('focusin',function(e){if(e.target&&e.target.tagName=='INPUT')e.target.setAttribute('enterkeyhint','done')});
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-v],[data-go],[data-f],#sa'); if(!t)return;
+  if(t.classList.contains('tab')&&Date.now()-KB<900){e.preventDefault();return} // ignore tab taps right as the keyboard opens/closes
   if(t.dataset.v)go(t.dataset.v);
   else if(t.dataset.go)go(t.dataset.go);
   else if(t.id=='sa'){SHOWALL=true;render()}
