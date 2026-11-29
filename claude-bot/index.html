@@ -444,7 +444,8 @@ var dp=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('inst').classList.add('on')});
 $('instb').onclick=function(){if(dp){dp.prompt();dp.userChoice.then(function(){$('inst').classList.remove('on');dp=null})}};
 window.addEventListener('appinstalled',function(){$('inst').classList.remove('on');toast('Phoenix installed')});
-try{var c=localStorage.getItem('px');if(c){D=JSON.parse(c);render()}var lv=localStorage.getItem('pxv');if(lv&&$('v-'+lv))go(lv)}catch(e){}
+try{var c=localStorage.getItem('px');if(c){D=JSON.parse(c);try{render()}catch(e){}}}catch(e){}
+try{var lv=localStorage.getItem('pxv');if(lv&&$('v-'+lv))go(lv)}catch(e){}
 load(false);
 setInterval(load,300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load(false)});
