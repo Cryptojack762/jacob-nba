@@ -275,7 +275,9 @@ body{background:radial-gradient(1000px 480px at 50% -200px,#3d1606 0%,var(--bg) 
   <section class="view" id="v-info">
     <div class="k">Track record</div>
     <div class="card" id="rec"></div>
-    <div class="k">Bot health</div>
+    <div class="k">System health</div>
+<div class="card" id="syshealth"><div class="why">Loading…</div></div>
+<div class="k">Bot health</div>
     <div class="card" id="health"></div>
     <div class="k">How to read Phoenix</div>
     <div class="card">
@@ -303,7 +305,7 @@ body{background:radial-gradient(1000px 480px at 50% -200px,#3d1606 0%,var(--bg) 
 <div class="toast" id="toast"></div>
 
 <script>
-var API='https://script.google.com/macros/s/AKfycbzP-y3YrWG9iPZCmvum9jWZ0uqoo819QNa-eD2zQtgzBnXgV2hGXn0mRtBMd7ogSKDH/exec?json=1';
+var API='';function pxUrl(m){var w='',p='';try{w=localStorage.getItem('cb_api')||'';p=localStorage.getItem('cb_pin')||''}catch(e){}if(!w||!p)return '/no-bot-link';return w+(w.indexOf('?')>-1?'&':'?')+'json=1&pin='+encodeURIComponent(p)+'&set=px'+(m?'&mode='+m:'')}
 var ORDER={ENTER:0,ALMOST:1,MISSED:2,WAIT:3,AVOID:4}, D=null, FIL='', SHOWALL=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -408,9 +410,14 @@ function render(){
   $('upd').textContent='Updated '+(D.at||'');
   try{renderExtra()}catch(e){}
 }
+function sysHealth(){var u=pxUrl(),el=$('syshealth');if(!el)return;if(u.charAt(0)=='/'){el.innerHTML='<div class="why">Set the bot link and PIN to see health.</div>';return}u=u.replace('&set=px','&set=health');
+fetch(u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j.ok){el.innerHTML='<div class="why">'+esc(j.err=='LOCKED'?'PIN locked for '+j.mins+' min after wrong tries.':'Health check failed: '+(j.err||'?'))+'</div>';return}
+el.innerHTML=j.lights.map(function(l){return '<div class="hl"><i>'+(l.s=='green'?'🟢':l.s=='yellow'?'🟡':'🔴')+'</i><span><b>'+esc(l.k)+'</b> · '+esc(l.m)+'</span></div>'}).join('')+'<div class="why" style="margin-top:6px">Checked '+esc(j.at||'')+'</div>'}).catch(function(){el.innerHTML='<div class="why">Can\'t reach the bot for health.</div>'})}
 function load(manual){
+try{sysHealth()}catch(e){}
   var b=$('ref'); b.classList.add('spin');
-  fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  fetch(pxUrl(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     if(!j.ok)throw new Error(j.err||'bad data');
     D=j; try{localStorage.setItem('px',JSON.stringify(j))}catch(e){}
     $('err').style.display='none'; $('dot').className='dot'; render(); if(manual)toast('Up to date');
